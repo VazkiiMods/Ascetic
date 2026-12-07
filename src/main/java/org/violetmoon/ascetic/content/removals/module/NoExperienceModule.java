@@ -62,7 +62,7 @@ public class NoExperienceModule extends ZetaModule {
 	public NoExperienceModule() {
 		CreativeRemovalModule.addModuleRemovals(this, null,
 				Items.ENCHANTING_TABLE,
-				Items.ENCHANTED_BOOK
+				Items.EXPERIENCE_BOTTLE
 		);
 		
 		CreativeRemovalModule.addModuleRemovals(this, () -> alsoDisableLapis,
@@ -70,6 +70,10 @@ public class NoExperienceModule extends ZetaModule {
 				Items.LAPIS_BLOCK,
 				Items.LAPIS_ORE,
 				Items.DEEPSLATE_LAPIS_ORE
+		);
+
+		CreativeRemovalModule.addModuleRemovals(this, () -> removeFromLootTables,
+				Items.ENCHANTED_BOOK
 		);
 	}
 	
@@ -96,6 +100,8 @@ public class NoExperienceModule extends ZetaModule {
 	public void onLootTableLoad(ZLootTableLoad event) {
 		if(removeFromLootTables)
 			LootTableUtil.removeItemFromLootTable(event, Items.BOOK); // enchanted books aren't in the loot table, it's book with a function
+			
+		LootTableUtil.removeItemFromLootTable(event, Items.EXPERIENCE_BOTTLE);
 	}
 	
 	@PlayEvent
@@ -152,7 +158,7 @@ public class NoExperienceModule extends ZetaModule {
 	}
 	
 	public static void nixLootEnchanting(ItemStack stack, CallbackInfoReturnable<ItemStack> cbi) {
-		if(staticEnabled && canNix(stack)) {
+		if(staticEnabled && removeFromLootTables && canNix(stack)) {
 			cbi.setReturnValue(stack);
 			cbi.cancel();
 		}
