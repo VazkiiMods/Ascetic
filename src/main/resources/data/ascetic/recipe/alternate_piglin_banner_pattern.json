@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:porkchop"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:piglin_banner_pattern"
+  },
+  "neoforge:conditions": [
+    {
+        "type": "zeta:flag",
+        "flag": "missing_banner_pattern_recipes"
+    }
+  ]
+}
