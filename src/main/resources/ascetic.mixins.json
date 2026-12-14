@@ -19,7 +19,8 @@
 	"EnchantRandomlyFunctionMixin",
 	"EnchantWithLevelsFunctionMixin",
 	"EnchantmentHelperMixin",
-	"ItemStackMixin"
+	"ItemStackMixin",
+	"NetherrackBlockMixin"
   ],
   "client": [
    "client.AbstractContainerScreenMixin",
