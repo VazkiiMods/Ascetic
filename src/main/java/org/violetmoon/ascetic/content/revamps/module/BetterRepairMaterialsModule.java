@@ -44,6 +44,7 @@ public class BetterRepairMaterialsModule extends ZetaModule {
 	private static List<String> materialCostRegexes = Lists.newArrayList(
 			"_sword$=2", "_axe$=3", "_hoe$=2", "_pickaxe$=3", "_shovel$=1", 
 			"_chestplate$=8", "_leggings$=7", "_helmet$=5", "_boots$=4",
+			"_spear$=1", "_knife$=1",
 			"^.+[:_]shears$=2"
 	);
 	
@@ -57,6 +58,7 @@ public class BetterRepairMaterialsModule extends ZetaModule {
 	private static Multimap<Item, Item> nonAcceptedRepairItems = HashMultimap.create();
 	private static Map<Item, Integer> materialCosts = new HashMap<>();
 	private static Map<Item, Integer> repairValues = new HashMap<>();
+	private static Map<Item, Item> knownNuggets = new HashMap<>();
 	
 	@LoadEvent
 	public void register(ZRegister event) {
@@ -122,10 +124,13 @@ public class BetterRepairMaterialsModule extends ZetaModule {
 		if(leftover < 1)
 			return;
 		
-		// TODO reverse engineer what the leftover item is here
-		ItemStack nugget = new ItemStack(diamondBit, leftover);
-		if(!player.addItem(nugget))
-			player.drop(nugget, negateBreakChance);
+		Item nugget = getNuggetCounterpart(level, right.getItem());
+		if(nugget == null)
+			return;
+		
+		ItemStack nuggetStack = new ItemStack(nugget, leftover);
+		if(!player.addItem(nuggetStack))
+			player.drop(nuggetStack, negateBreakChance);
 	}
 	
 	private static int getItemRepairValue(Level level, ItemStack left, ItemStack right) {
@@ -187,6 +192,28 @@ public class BetterRepairMaterialsModule extends ZetaModule {
 			return Ingredient.of(Items.IRON_INGOT);
 		
 		return null;
+	}
+	
+	private static Item getNuggetCounterpart(Level level, Item item) {
+		if(knownNuggets.containsKey(item))
+			return knownNuggets.get(item);
+		
+		Item nugget = null;
+		
+		CraftingInput grid = CraftingInput.of(2, 2, Lists.newArrayList(new ItemStack(item), ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY));
+		List<RecipeHolder<CraftingRecipe>> recipes = level.getRecipeManager().getRecipesFor(RecipeType.CRAFTING, grid, level);
+		if(!recipes.isEmpty()) {
+			RecipeHolder<CraftingRecipe> holder = recipes.get(0);
+			CraftingRecipe recipe = holder.value();
+			if(recipe != null) {
+				ItemStack stack = recipe.getResultItem(level.registryAccess());
+				if(stack.getCount() == 9)
+					nugget = stack.getItem();
+			}
+		}
+		
+		knownNuggets.put(item, nugget);
+		return nugget;
 	}
 	
 	private static int getMaterialCost(Level level, ItemStack left) {
