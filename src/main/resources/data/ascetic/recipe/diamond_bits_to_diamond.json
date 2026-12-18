@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "DDD",
+    "DDD",
+    "DDD"
+  ],
+  "key": {
+    "D": {
+      "item": "ascetic:diamond_bit"
+    }
+  },
+  "result": {
+    "id": "minecraft:diamond"
+  },
+	"neoforge:conditions": [
+	  {
+	      "type": "zeta:flag",
+	      "flag": "better_repair_materials"
+	  }
+	]
+}
