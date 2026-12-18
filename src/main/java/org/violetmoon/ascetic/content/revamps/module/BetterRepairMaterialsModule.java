@@ -95,8 +95,6 @@ public class BetterRepairMaterialsModule extends ZetaModule {
 			return;
 		
 		int materialCost = getMaterialCost(level, left);
-		System.out.println("Material cost for " + left + " is " + materialCost);
-
 		if(materialCost < 1)
 			return;
 		
@@ -105,8 +103,6 @@ public class BetterRepairMaterialsModule extends ZetaModule {
 		int durabilityToRestore = left.getDamageValue();
 		int durabilityPerPiece = (int) Math.ceil((float) left.getMaxDamage() * repairFract);
 		int durabilityRestored = durabilityPerPiece;
-		
-		System.out.println("Repair Fract for " + right + " is " + repairFract);
 		
 		int amountToUse = 1;
 		while(amountToUse < right.getCount() && durabilityRestored < durabilityToRestore) {
@@ -193,10 +189,8 @@ public class BetterRepairMaterialsModule extends ZetaModule {
 			return materialCosts.get(leftItem);
 		
 		String itemName = leftItem.builtInRegistryHolder().getRegisteredName();
-		System.out.println(itemName);
 		
 		for(Pattern p : materialCostPatterns.keySet()) {
-			System.out.println("Testing against " + p);
 			Matcher m = p.matcher(itemName);
 			if(m.find(0)) {
 				int val = materialCostPatterns.get(p);
