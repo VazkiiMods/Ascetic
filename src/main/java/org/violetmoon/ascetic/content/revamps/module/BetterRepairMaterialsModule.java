@@ -23,6 +23,7 @@ import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
 
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -45,6 +46,9 @@ public class BetterRepairMaterialsModule extends ZetaModule {
 			"_chestplate$=8", "_leggings$=7", "_helmet$=5", "_boots$=4",
 			"^.+[:_]shears$=2"
 	);
+	
+	@Config public static boolean negateBreakChance = true;
+	@Config public static boolean returnExcess = true;
 	
 	public static ZetaItem diamondBit;
 	
@@ -87,39 +91,41 @@ public class BetterRepairMaterialsModule extends ZetaModule {
 		ItemStack left = event.getLeft();
 		ItemStack right = event.getRight();
 		
-		if(left.isEmpty() || right.isEmpty())
+		RepairInfo info = getRepairInfo(level, left, right);
+		if(info == null)
 			return;
-		
-		int repairValue = getItemRepairValue(level, left, right);
-		if(repairValue < 1)
-			return;
-		
-		int materialCost = getMaterialCost(level, left);
-		if(materialCost < 1)
-			return;
-		
-		
-		float repairFract = (float) repairValue / (3F * materialCost);
-		int durabilityToRestore = left.getDamageValue();
-		int durabilityPerPiece = (int) Math.ceil((float) left.getMaxDamage() * repairFract);
-		int durabilityRestored = durabilityPerPiece;
-		
-		int amountToUse = 1;
-		while(amountToUse < right.getCount() && durabilityRestored < durabilityToRestore) {
-			amountToUse++;
-			durabilityRestored += durabilityPerPiece;
-		}
 		
 		ItemStack out = left.copy();
-		out.setDamageValue(durabilityToRestore - durabilityRestored);
-		event.setMaterialCost(amountToUse);
+		out.setDamageValue(info.durabilityToRestore() - info.durabilityRestored());
+		event.setMaterialCost(info.amountToUse());
 		event.setOutput(out);
 	}
-
+	
 	@PlayEvent
 	public void onAnvilUse(ZAnvilRepair event) {
-		// TODO set it so it cant break 
-		// TODO give player the nugget remainder
+		if(negateBreakChance)
+			event.setBreakChance(0F);
+		
+		Player player = event.getPlayer();
+		Level level = player.level();
+		ItemStack left = event.getLeft();
+		ItemStack right = event.getRight();
+		
+		if(!returnExcess)
+			return;
+		
+		RepairInfo info = getRepairInfo(level, left, right);
+		if(info == null)
+			return;
+		
+		int leftover = info.nuggetLeftover();
+		if(leftover < 1)
+			return;
+		
+		// TODO reverse engineer what the leftover item is here
+		ItemStack nugget = new ItemStack(diamondBit, leftover);
+		if(!player.addItem(nugget))
+			player.drop(nugget, negateBreakChance);
 	}
 	
 	private static int getItemRepairValue(Level level, ItemStack left, ItemStack right) {
@@ -201,6 +207,49 @@ public class BetterRepairMaterialsModule extends ZetaModule {
 		
 		return 0;
 	}
-
 	
+	private static RepairInfo getRepairInfo(Level level, ItemStack left, ItemStack right) {
+		if(left.isEmpty() || right.isEmpty())
+			return null;
+		
+		int repairValue = getItemRepairValue(level, left, right);
+		if(repairValue < 1)
+			return null;
+		
+		int materialCost = getMaterialCost(level, left);
+		if(materialCost < 1)
+			return null;
+		
+		
+		float repairFract = (float) repairValue / (3F * materialCost);
+		int maxDamage = left.getMaxDamage();
+		int durabilityToRestore = left.getDamageValue();
+		int durabilityPerPiece = (int) Math.ceil((float) maxDamage * repairFract);
+		int durabilityRestored = durabilityPerPiece;
+		
+		int amountToUse = 1;
+		while(amountToUse < right.getCount() && durabilityRestored < durabilityToRestore) {
+			amountToUse++;
+			durabilityRestored += durabilityPerPiece;
+		}
+		
+		int nuggetLeftover = 0;
+		if(amountToUse == 1 && repairValue == 9) {
+			float fractionalDamage = (float) durabilityToRestore / (float) maxDamage;
+			float leftoverFraction = repairFract - fractionalDamage;
+			float nuggetFraction = repairFract / 9F;
+			
+			if(leftoverFraction >= nuggetFraction)
+				nuggetLeftover = (int) Math.floor(leftoverFraction / nuggetFraction);
+		}
+		
+		return new RepairInfo(durabilityToRestore, durabilityRestored, amountToUse, nuggetLeftover);
+	}
+	
+	private static record RepairInfo(
+			int durabilityToRestore, 
+			int durabilityRestored,
+			int amountToUse,
+			int nuggetLeftover) {}
+
 }
