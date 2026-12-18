@@ -37,7 +37,7 @@ public class BetterRepairMaterialsModule extends ZetaModule {
 	
 	private static Multimap<Item, Item> acceptedRepairItems = HashMultimap.create();
 	private static Multimap<Item, Item> nonAcceptedRepairItems = HashMultimap.create();
-	private static Map<Item, Integer> repairValue = new HashMap<>();
+	private static Map<Item, Integer> repairValues = new HashMap<>();
 	
 	@LoadEvent
 	public void register(ZRegister event) {
@@ -78,6 +78,7 @@ public class BetterRepairMaterialsModule extends ZetaModule {
 	@PlayEvent
 	public void onAnvilUse(ZAnvilRepair event) {
 		// TODO set it so it cant break 
+		// TODO give player the nugget remainder
 	}
 	
 	private static int getItemRepairValue(Level level, ItemStack left, ItemStack right) {
@@ -91,7 +92,7 @@ public class BetterRepairMaterialsModule extends ZetaModule {
 			return 0;
 		
 		if(acceptedRepairItems.get(leftItem).contains(rightItem))
-			return repairValue.get(rightItem);
+			return repairValues.get(rightItem);
 		
 		Ingredient ingredient = tiered.getTier().getRepairIngredient();
 		int derivedResult = 0;
@@ -124,7 +125,7 @@ public class BetterRepairMaterialsModule extends ZetaModule {
 		}
 		
 		acceptedRepairItems.put(leftItem, rightItem);
-		repairValue.put(rightItem, derivedResult);
+		repairValues.put(rightItem, derivedResult);
 		return derivedResult;
 	}
 	
