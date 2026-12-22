@@ -6,7 +6,9 @@ import java.util.List;
 import org.violetmoon.ascetic.base.Ascetic;
 import org.violetmoon.ascetic.base.config.DimensionConditionalBlockSet;
 import org.violetmoon.ascetic.base.util.AsceticWorldgenWeights;
+import org.violetmoon.ascetic.base.util.LootTableUtil;
 import org.violetmoon.ascetic.content.removals.module.CreativeRemovalModule;
+import org.violetmoon.ascetic.content.removals.module.NoStructuresModule;
 import org.violetmoon.ascetic.content.repurposes.gen.BlockSpottingUndergroundGenerator;
 import org.violetmoon.zeta.config.Config;
 import org.violetmoon.zeta.config.type.ClusterSizeConfig;
@@ -16,6 +18,7 @@ import org.violetmoon.zeta.event.bus.LoadEvent;
 import org.violetmoon.zeta.event.bus.PlayEvent;
 import org.violetmoon.zeta.event.load.ZCommonSetup;
 import org.violetmoon.zeta.event.play.entity.living.ZLivingTick;
+import org.violetmoon.zeta.event.play.loading.ZLootTableLoad;
 import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 import org.violetmoon.zeta.world.WorldGenHandler;
@@ -106,6 +109,12 @@ public class PrismarineCavesModule extends ZetaModule {
 		prismarineBlocksTag = BlockTags.create(Ascetic.asResource("prismarine_blocks"));
 		
 		WorldGenHandler.addGenerator(this, new BlockSpottingUndergroundGenerator(clusters, blocksToReplace, Blocks.PRISMARINE, Blocks.WATER), Decoration.UNDERGROUND_DECORATION, AsceticWorldgenWeights.PRISMARINE_CAVES);
+	}
+	
+	@PlayEvent
+	public void onLootTableLoad(ZLootTableLoad event) {
+		if(Ascetic.ZETA.modules.isEnabled(NoStructuresModule.class) && event.getName().equals(Blocks.SEA_LANTERN.getLootTable().location()))
+			LootTableUtil.makeBlockDropItself(event, Blocks.SEA_LANTERN);
 	}
 	
 	@PlayEvent
