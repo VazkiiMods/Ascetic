@@ -17,7 +17,8 @@
 	}
   },
   "result": {
-    "id": "minecraft:oxidized_copper_bulb"
+    "id": "minecraft:oxidized_copper_bulb",
+	"count": 4
   },
 	"neoforge:conditions": [
 	  {
