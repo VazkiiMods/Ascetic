@@ -1,3 +1,3 @@
-## Ascetic 1.0-7
-* Added Better Repair Materials to Revamps
-* Fixed Sea Lanterns dropping Prismarine Shards
+## Ascetic 1.0-8
+* Fixed Copper Bulb recipe outputting 1 instead of 4
+* Fixed Horse Simplification applying to Llamas and Horses
