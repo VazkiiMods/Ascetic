@@ -10,7 +10,10 @@ import org.violetmoon.zeta.module.ZetaModule;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.animal.horse.Donkey;
+import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.entity.animal.horse.Mule;
+import net.minecraft.world.entity.animal.horse.SkeletonHorse;
+import net.minecraft.world.entity.animal.horse.ZombieHorse;
 
 @ZetaLoadModule(category = Ascetic.MODULE_REVAMPS)
 public class HorseSimplificationModule extends ZetaModule {
@@ -42,7 +45,7 @@ public class HorseSimplificationModule extends ZetaModule {
 			setStats(horse, standardizedMuleSpeed, standardizedMuleJumpHeight, standardizedMuleHealth);
 		else if(horse instanceof Donkey)
 			setStats(horse, standardizedDonkeySpeed, standardizedDonkeyJumpHeight, standardizedDonkeyHealth);
-		else 
+		else if(horse instanceof Horse || horse instanceof SkeletonHorse || horse instanceof ZombieHorse)
 			setStats(horse, standardizedHorseSpeed, standardizedHorseJumpHeight, standardizedHorseHealth);
 	}
 	
