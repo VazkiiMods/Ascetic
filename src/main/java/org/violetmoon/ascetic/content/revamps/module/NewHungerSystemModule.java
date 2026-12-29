@@ -8,6 +8,8 @@ import org.violetmoon.zeta.module.ZetaLoadModule;
 import org.violetmoon.zeta.module.ZetaModule;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 
@@ -29,6 +31,9 @@ public class NewHungerSystemModule extends ZetaModule {
 	@Config(description = "How many ticks should a player have to wait after getting hit before they can begin healing?") 
 	private static int adrenalineTimer = 100;
 	
+	@Config(description = "When Hunger is in effect, the Exhaustion mechanic from vanilla is restored and managed by this module. How much exhaustion is needed to drain a food bit?") 
+	private static float hungerDrainThreshold = 2.5F;
+	
 	@LoadEvent
 	public final void configChanged(ZConfigChanged event) {
 		staticEnabled = isEnabled();
@@ -38,6 +43,7 @@ public class NewHungerSystemModule extends ZetaModule {
 		if(!staticEnabled)
 			return false;
 		
+		boolean hasHunger = player.hasEffect(MobEffects.HUNGER) && player.level().getDifficulty() != Difficulty.PEACEFUL;
 		float targetExhaustion = 0F;
 		float targetSaturation = 10F;
 		
@@ -50,6 +56,15 @@ public class NewHungerSystemModule extends ZetaModule {
 		int lastDamage = tags.getInt(TAG_LAST_DAMAGE_TIMESTAMP);
 		float lastHp = tags.getFloat(TAG_LAST_HEALTH);
 		int banked = tags.getInt(TAG_HEALTH_BANKED);
+		
+		if(hasHunger) {
+			float exhaustion = data.getExhaustionLevel();
+			if(exhaustion >= hungerDrainThreshold) {
+				food = Math.max(food - 1, 0);
+				targetExhaustion = exhaustion - hungerDrainThreshold;
+			}
+			else targetExhaustion = -1F; // -1 disables the force-set at the end here
+		}
 		
 		if(lastHp == 0)
 			lastHp = maxHp;
@@ -71,7 +86,7 @@ public class NewHungerSystemModule extends ZetaModule {
 			if(effectiveHp < maxHp) { // if the player is starving, no healing can happen
 				if(data.tickTimer % foodConsumptionDelay == 0 && food >= 1) {
 					tags.putInt(TAG_HEALTH_BANKED, banked + 1);
-					data.setFoodLevel(food - 1);
+					food = Math.max(food - 1, 0);
 				}
 			} else {
 				if(!underAdrenaline && banked > 0 && data.tickTimer % pendingConversionDelay == 0) {
@@ -91,8 +106,10 @@ public class NewHungerSystemModule extends ZetaModule {
 		
 		data.tickTimer++;
 		
-		data.setExhaustion(targetExhaustion);
+		if(targetExhaustion >= 0)
+			data.setExhaustion(targetExhaustion);
 		data.setSaturation(targetSaturation);
+		data.setFoodLevel(food);
 		
 		return true;
 	}
