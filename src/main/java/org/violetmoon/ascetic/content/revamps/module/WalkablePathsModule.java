@@ -66,7 +66,13 @@ public class WalkablePathsModule extends ZetaModule {
 			return;
 		
 		LivingEntity living = (LivingEntity) e;
-		boolean path = isEntityOnPath(living);
+		boolean path = false;
+		
+		// remember whether a player was on a path when they jumped so it doesnt keep changing their speed 
+		if(living.onGround())
+			path = isEntityOnPath(living);
+		else living.getPersistentData().getBoolean(TAG_IS_ON_PATH);
+		
 		applyPathModifier(living, path);
 	}
 	
