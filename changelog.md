@@ -1,3 +1,4 @@
-## Ascetic 1.0-8
-* Fixed Copper Bulb recipe outputting 1 instead of 4
-* Fixed Horse Simplification applying to Llamas and Horses
+## Ascetic 1.0-9
+* Fixed Hunger effect not working
+* Fixed Pathways changing your FoV while sprinting or under another movement speed increasing effect
+* Fixed Pathways losing the speed buff while the player is jumping
