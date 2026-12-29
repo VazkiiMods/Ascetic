@@ -23,6 +23,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -108,10 +109,24 @@ public class WalkablePathsModule extends ZetaModule {
 		if(!staticEnabled)
 			return og;
 		
-		AttributeModifier mod = player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(ATTRIBUTE_ID);
-		double boost = (mod == null ? 0 : mod.amount());
+		AttributeInstance attr = player.getAttribute(Attributes.MOVEMENT_SPEED);
+		AttributeModifier mod = attr.getModifier(ATTRIBUTE_ID);
+		if(mod == null)
+			return og;
+
+		double amount = mod.amount();
+		double multipliedBase = 1.0;
+		double multipliedTotal = 1.0;
 		
-		return og - boost;
+		for(AttributeModifier m : attr.getModifiers()) {
+			if(m.operation() == Operation.ADD_MULTIPLIED_BASE)
+				multipliedBase += m.amount();
+			
+			else if(m.operation() == Operation.ADD_MULTIPLIED_TOTAL)
+				multipliedTotal += m.amount();
+		}
+		
+		return og - (amount * multipliedBase * multipliedTotal);
 	}
 	
 	@ZetaLoadModule(clientReplacement = true)
